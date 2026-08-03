@@ -123,6 +123,22 @@ export default function TechStack() {
         );
       }
 
+      // Entrance scroll animation for title lines
+      gsap.fromTo(['.p-title-line-1', '.p-title-line-2', '.p-title-line-3'],
+        { yPercent: 100 },
+        {
+          yPercent: 0,
+          stagger: 0.1,
+          duration: 1.0,
+          ease: 'power3.out',
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: 'top 80%',
+            toggleActions: 'play none none reverse',
+          }
+        }
+      );
+
       // Timeline spine & glow tracker animation
       const tl = gsap.timeline({
         scrollTrigger: {
@@ -222,8 +238,23 @@ export default function TechStack() {
         {/* Layout: Rebalanced Title & Tech Grid */}
         <div className="relative w-full min-h-[150px] lg:min-h-[250px] flex flex-col lg:flex-row lg:items-start lg:justify-between gap-12">
           {/* Headline - Spans full width, layered above background elements */}
-          <h3 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase leading-none text-white tracking-tight max-w-2xl z-20">
-            THE ENGINE <br />BEHIND THE <br />EXPERIENCE
+          <h3 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold uppercase leading-[0.9] text-white tracking-tight max-w-2xl z-20 flex flex-col gap-1">
+            <span className="relative block overflow-hidden">
+              <span className="p-title-line-1 block font-black text-white">THE ENGINE</span>
+            </span>
+            <span className="relative block overflow-hidden">
+              <span 
+                className="p-title-line-2 block text-transparent transition-colors duration-500 hover:text-white/10"
+                style={{ WebkitTextStroke: '1px rgba(255, 255, 255, 0.2)' }}
+              >
+                BEHIND THE
+              </span>
+            </span>
+            <span className="relative block overflow-hidden">
+              <span className="p-title-line-3 block bg-gradient-to-r from-[#00F0FF] via-[#8B5CF6] to-[#00FF87] bg-clip-text text-transparent">
+                EXPERIENCE
+              </span>
+            </span>
           </h3>
 
           {/* Tech Grid - Desktop (aligned right) & Mobile (stacked) */}
