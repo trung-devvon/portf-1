@@ -27,11 +27,12 @@ interface SkillGroup {
 }
 
 // Magnetic Hover Component using subtle linear spring offsets
-function MagneticChip({ children, accent }: { children: React.ReactNode; accent: string }) {
+function MagneticChip({ children, accent, isActive }: { children: React.ReactNode; accent: string; isActive: boolean }) {
   const chipRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState({ x: 0, y: 0 });
   
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!isActive) return;
     const chip = chipRef.current;
     if (!chip) return;
     
@@ -56,6 +57,12 @@ function MagneticChip({ children, accent }: { children: React.ReactNode; accent:
   const handleMouseLeave = () => {
     setTransform({ x: 0, y: 0 });
   };
+
+  useEffect(() => {
+    if (!isActive) {
+      setTransform({ x: 0, y: 0 });
+    }
+  }, [isActive]);
   
   return (
     <div
@@ -76,14 +83,16 @@ interface TechCategoryProps {
   accent: string;
   glowColor: string;
   techs: TechItem[];
+  isActive: boolean;
 }
 
 // Cyberpunk-themed category container with mouse tracking glow
-function TechCategory({ title, category, accent, glowColor, techs }: TechCategoryProps) {
+function TechCategory({ title, category, accent, glowColor, techs, isActive }: TechCategoryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [glowPos, setGlowPos] = useState({ x: 0, y: 0, opacity: 0 });
 
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    if (!isActive) return;
     const container = containerRef.current;
     if (!container) return;
     const rect = container.getBoundingClientRect();
@@ -96,12 +105,18 @@ function TechCategory({ title, category, accent, glowColor, techs }: TechCategor
     setGlowPos(prev => ({ ...prev, opacity: 0 }));
   };
 
+  useEffect(() => {
+    if (!isActive) {
+      setGlowPos(prev => ({ ...prev, opacity: 0 }));
+    }
+  }, [isActive]);
+
   return (
     <div
       ref={containerRef}
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
-      className="relative p-6 border border-white/5 bg-[#0c0d13]/40 backdrop-blur-md overflow-hidden group transition-colors duration-500 hover:border-white/10"
+      className={`relative p-6 border border-white/5 bg-[#0c0d13]/40 backdrop-blur-md overflow-hidden group transition-colors duration-500 hover:border-white/10 ${!isActive ? 'pointer-events-none' : ''}`}
       style={{
         clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
       }}
@@ -124,7 +139,7 @@ function TechCategory({ title, category, accent, glowColor, techs }: TechCategor
       </span>
       <div className="flex flex-wrap gap-2 relative z-10">
         {techs.map(t => (
-          <MagneticChip key={t.name} accent={accent}>
+          <MagneticChip key={t.name} accent={accent} isActive={isActive}>
             <span 
               className="px-3.5 py-1.5 text-xs font-sans tracking-wide text-white/80 border border-white/10 bg-white/[0.01] transition-all duration-300 cursor-pointer block"
               onMouseEnter={(e) => {
@@ -152,6 +167,8 @@ export default function TechStack() {
   const bgTextRef = useRef<HTMLDivElement>(null);
   const spineRef = useRef<HTMLDivElement>(null);
   const glowRef = useRef<HTMLDivElement>(null);
+
+  const [isActive, setIsActive] = useState(false);
 
   const techs: TechItem[] = [
     { name: 'HTML5 / CSS3', category: 'frontend' },
@@ -224,7 +241,42 @@ export default function TechStack() {
 
     window.addEventListener('scroll', handleScroll, { passive: true });
 
-    // 2. GSAP Context
+    // 2. Performance Freezing Controller
+    const isInView = { current: false };
+    const isUserActive = { current: true };
+    let activityTimeout: number;
+
+    const updateActiveState = () => {
+      const nextActive = isInView.current && isUserActive.current;
+      setIsActive(nextActive);
+    };
+
+    const resetInactivityTimer = () => {
+      isUserActive.current = true;
+      updateActiveState();
+      window.clearTimeout(activityTimeout);
+      activityTimeout = window.setTimeout(() => {
+        isUserActive.current = false;
+        updateActiveState();
+      }, 2000);
+    };
+
+    const handleMouseMoveGlobal = () => {
+      resetInactivityTimer();
+    };
+
+    window.addEventListener('mousemove', handleMouseMoveGlobal, { passive: true });
+
+    const observer = new IntersectionObserver(([entry]) => {
+      isInView.current = entry.isIntersecting;
+      updateActiveState();
+    }, { threshold: 0.05 });
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
+    // 3. GSAP Context
     const ctx = gsap.context(() => {
       // Zoom background giant text
       if (bgTextRef.current) {
@@ -320,7 +372,10 @@ export default function TechStack() {
     return () => {
       ctx.revert();
       window.removeEventListener('scroll', handleScroll);
+      window.removeEventListener('mousemove', handleMouseMoveGlobal);
       window.clearTimeout(scrollTimeout);
+      window.clearTimeout(activityTimeout);
+      observer.disconnect();
     };
   }, []);
 
@@ -386,6 +441,7 @@ export default function TechStack() {
               accent="#00F0FF"
               glowColor="#00F0FF"
               techs={techs.filter(t => t.category === 'frontend')}
+              isActive={isActive}
             />
 
             <TechCategory
@@ -394,6 +450,7 @@ export default function TechStack() {
               accent="#8B5CF6"
               glowColor="#8B5CF6"
               techs={techs.filter(t => t.category === 'backend')}
+              isActive={isActive}
             />
 
             <TechCategory
@@ -402,6 +459,7 @@ export default function TechStack() {
               accent="#00FF87"
               glowColor="#00FF87"
               techs={techs.filter(t => t.category === 'tool')}
+              isActive={isActive}
             />
           </div>
         </div>
