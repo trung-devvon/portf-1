@@ -262,33 +262,33 @@ export default function MenuOverlay() {
 
         {/* Menu Navigation Links - Always in DOM to prevent React mount timing issues with GSAP */}
         <div 
-          className={`absolute inset-0 z-10 flex items-center justify-between px-6 md:px-24 max-w-6xl mx-auto h-full w-full transition-all duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
+          className={`absolute inset-0 z-10 flex items-center justify-between px-6 lg:px-24 max-w-6xl mx-auto h-full w-full transition-all duration-300 ${isOpen ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'}`}
         >
           {/* Left side: MENU text rotated -90 degrees (Desktop-only to save mobile width) */}
-          <div className="hidden md:block menu-title-side font-display text-[5vw] font-black tracking-[0.3em] text-[#00F0FF]/15 uppercase select-none pointer-events-none -rotate-90 origin-left translate-y-16 translate-x-6">
+          <div className="hidden lg:block menu-title-side font-display text-[5vw] font-black tracking-[0.3em] text-[#00F0FF]/15 uppercase select-none pointer-events-none -rotate-90 origin-left translate-y-16 translate-x-6">
             MENU
           </div>
 
           {/* Right side: Centered menu links on mobile, offset on desktop */}
-          <div className="flex-1 flex flex-col justify-between h-[65vh] max-w-xl self-center ml-0 md:ml-24 px-4 md:px-0">
+          <div className="flex-1 flex flex-col justify-between h-[65vh] max-w-xl self-center ml-0 lg:ml-24 px-4 lg:px-0">
             
             {/* Menu items */}
-            <nav className="flex flex-col gap-5 md:gap-8 justify-center flex-1">
+            <nav className="flex flex-col gap-5 lg:gap-8 justify-center flex-1">
               {menuItems.map((item) => (
                 <div 
                   key={item.href} 
-                  className="menu-item-row flex items-center gap-3 md:gap-4 group cursor-pointer"
+                  className="menu-item-row flex items-center gap-3 lg:gap-4 group cursor-pointer"
                   onClick={() => handleLinkClick(item.href)}
                 >
                   {/* Floating Gold Bullet */}
-                  <div className="w-2 md:w-2.5 h-2 md:h-2.5 rounded-full bg-amber-400 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 shadow-[0_0_15px_#fbbf24] transition-all duration-300"></div>
+                  <div className="w-2 lg:w-2.5 h-2 lg:h-2.5 rounded-full bg-amber-400 opacity-0 -translate-x-4 group-hover:opacity-100 group-hover:translate-x-0 shadow-[0_0_15px_#fbbf24] transition-all duration-300"></div>
                   
-                  <div className="flex items-baseline gap-3 md:gap-6">
-                    <span className="font-display text-[10px] md:text-sm text-white/30 group-hover:text-amber-400 transition-colors duration-300 select-none">
+                  <div className="flex items-baseline gap-3 lg:gap-6">
+                    <span className="font-display text-[10px] lg:text-sm text-white/30 group-hover:text-amber-400 transition-colors duration-300 select-none">
                       {item.index}
                     </span>
                     {/* High contrast responsive text size */}
-                    <span className="font-display text-4xl sm:text-6xl md:text-8xl font-black uppercase text-white/80 group-hover:text-white group-hover:drop-shadow-[0_0_35px_rgba(255,255,255,0.45)] tracking-tighter transition-all duration-300 group-hover:translate-x-2 md:group-hover:translate-x-3 group-hover:skew-x-1">
+                    <span className="font-display text-4xl sm:text-5xl lg:text-8xl font-black uppercase text-white/80 group-hover:text-white group-hover:drop-shadow-[0_0_35px_rgba(255,255,255,0.45)] tracking-tighter transition-all duration-300 group-hover:translate-x-2 lg:group-hover:translate-x-3 group-hover:skew-x-1">
                       {item.label}
                     </span>
                   </div>
@@ -297,7 +297,7 @@ export default function MenuOverlay() {
             </nav>
 
             {/* Compact Footer */}
-            <div className="menu-footer-fade flex flex-col sm:flex-row justify-between gap-4 text-[10px] md:text-xs text-white/30 font-sans border-t border-white/5 pt-6 w-full">
+            <div className="menu-footer-fade flex flex-col sm:flex-row justify-between gap-4 text-[10px] lg:text-xs text-white/30 font-sans border-t border-white/5 pt-6 w-full">
               <a href="mailto:hello@antigravity.dev" className="hover:text-white transition-colors">hello@antigravity.dev</a>
               <span>Vietnam  |  © 2026 Portfolio</span>
             </div>
