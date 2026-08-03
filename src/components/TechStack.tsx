@@ -298,15 +298,16 @@ export default function TechStack() {
 
       // Entrance scroll animation for title lines
       gsap.fromTo(['.p-title-line-1', '.p-title-line-2', '.p-title-line-3'],
-        { yPercent: 100 },
+        { yPercent: 120, opacity: 0 },
         {
           yPercent: 0,
-          stagger: 0.1,
-          duration: 1.0,
-          ease: 'power3.out',
+          opacity: 1,
+          stagger: 0.12,
+          duration: 1.1,
+          ease: 'power4.out',
           scrollTrigger: {
-            trigger: containerRef.current,
-            start: 'top 80%',
+            trigger: '.p-title-line-1',
+            start: 'top 95%',
             toggleActions: 'play none none reverse',
           }
         }
@@ -379,6 +380,32 @@ export default function TechStack() {
     };
   }, []);
 
+  // 4. Letter Flickering Loop (controlled by active/viewport/inactivity state)
+  useEffect(() => {
+    let flickerInterval: number;
+    if (isActive) {
+      flickerInterval = window.setInterval(() => {
+        const chars = document.querySelectorAll('.p-title-char-2');
+        if (chars.length > 0) {
+          const count = Math.random() > 0.5 ? 2 : 1;
+          for (let i = 0; i < count; i++) {
+            const randIdx = Math.floor(Math.random() * chars.length);
+            const charEl = chars[randIdx] as HTMLElement;
+            if (charEl && charEl.textContent !== '\u00A0' && charEl.textContent !== ' ') {
+              gsap.fromTo(charEl,
+                { color: '#00F0FF', textShadow: '0 0 8px rgba(0,240,255,0.8)', WebkitTextStroke: '1.5px #00F0FF', scale: 1.08 },
+                { color: 'transparent', textShadow: 'none', WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.2)', scale: 1, duration: 0.45 }
+              );
+            }
+          }
+        }
+      }, 500);
+    }
+    return () => {
+      window.clearInterval(flickerInterval);
+    };
+  }, [isActive]);
+
   const CLIP_PATH_STYLE = {
     clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))'
   };
@@ -419,15 +446,20 @@ export default function TechStack() {
               <span className="p-title-line-1 block font-black text-white">THE ENGINE</span>
             </span>
             <span className="relative block overflow-hidden">
-              <span 
-                className="p-title-line-2 block text-transparent transition-colors duration-500 hover:text-white/10"
-                style={{ WebkitTextStroke: '1px rgba(255, 255, 255, 0.2)' }}
-              >
-                BEHIND THE
+              <span className="p-title-line-2 block text-transparent">
+                {"BEHIND THE".split("").map((char, index) => (
+                  <span
+                    key={index}
+                    className="p-title-char-2 inline-block transition-all duration-300"
+                    style={{ WebkitTextStroke: '1.5px rgba(255, 255, 255, 0.2)' }}
+                  >
+                    {char === " " ? "\u00A0" : char}
+                  </span>
+                ))}
               </span>
             </span>
             <span className="relative block overflow-hidden">
-              <span className="p-title-line-3 block bg-gradient-to-r from-[#00F0FF] via-[#8B5CF6] to-[#00FF87] bg-clip-text text-transparent">
+              <span className={`p-title-line-3 block bg-gradient-to-r from-[#00F0FF] via-[#8B5CF6] to-[#00FF87] bg-clip-text text-transparent ${isActive ? 'animate-gradient-shift' : ''}`}>
                 EXPERIENCE
               </span>
             </span>
@@ -615,6 +647,16 @@ export default function TechStack() {
         /* Avoid hover calculation triggers when scrolling to ensure smooth 60fps */
         .is-scrolling .pointer-events-auto {
           pointer-events: none !important;
+        }
+
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        .animate-gradient-shift {
+          background-size: 200% auto;
+          animation: gradientShift 5s linear infinite;
         }
       `}</style>
     </section>
