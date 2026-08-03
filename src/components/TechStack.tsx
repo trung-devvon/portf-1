@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState, MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
@@ -24,6 +24,127 @@ interface SkillGroup {
   color: string;
   glowClass: string;
   hoverBorder: string;
+}
+
+// Magnetic Hover Component using subtle linear spring offsets
+function MagneticChip({ children, accent }: { children: React.ReactNode; accent: string }) {
+  const chipRef = useRef<HTMLDivElement>(null);
+  const [transform, setTransform] = useState({ x: 0, y: 0 });
+  
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const chip = chipRef.current;
+    if (!chip) return;
+    
+    const rect = chip.getBoundingClientRect();
+    const chipCenterX = rect.left + rect.width / 2;
+    const chipCenterY = rect.top + rect.height / 2;
+    
+    const dx = e.clientX - chipCenterX;
+    const dy = e.clientY - chipCenterY;
+    
+    // Smooth magnetic scaling multiplier
+    const strength = 0.22;
+    const x = dx * strength;
+    const y = dy * strength;
+    
+    const limitedX = Math.max(-8, Math.min(8, x));
+    const limitedY = Math.max(-8, Math.min(8, y));
+    
+    setTransform({ x: limitedX, y: limitedY });
+  };
+  
+  const handleMouseLeave = () => {
+    setTransform({ x: 0, y: 0 });
+  };
+  
+  return (
+    <div
+      ref={chipRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="transition-transform duration-300 ease-out"
+      style={{ transform: `translate(${transform.x}px, ${transform.y}px)` }}
+    >
+      {children}
+    </div>
+  );
+}
+
+interface TechCategoryProps {
+  title: string;
+  category: 'frontend' | 'backend' | 'tool';
+  accent: string;
+  glowColor: string;
+  techs: TechItem[];
+}
+
+// Cyberpunk-themed category container with mouse tracking glow
+function TechCategory({ title, category, accent, glowColor, techs }: TechCategoryProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [glowPos, setGlowPos] = useState({ x: 0, y: 0, opacity: 0 });
+
+  const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
+    const container = containerRef.current;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    setGlowPos({ x, y, opacity: 1 });
+  };
+
+  const handleMouseLeave = () => {
+    setGlowPos(prev => ({ ...prev, opacity: 0 }));
+  };
+
+  return (
+    <div
+      ref={containerRef}
+      onMouseMove={handleMouseMove}
+      onMouseLeave={handleMouseLeave}
+      className="relative p-6 border border-white/5 bg-[#0c0d13]/40 backdrop-blur-md overflow-hidden group transition-colors duration-500 hover:border-white/10"
+      style={{
+        clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
+      }}
+    >
+      {/* Radial Hover Glow Backdrop */}
+      <div
+        className="absolute pointer-events-none transition-opacity duration-300 blur-2xl"
+        style={{
+          left: `${glowPos.x}px`,
+          top: `${glowPos.y}px`,
+          width: '180px',
+          height: '180px',
+          background: `radial-gradient(circle, ${glowColor}15 0%, transparent 70%)`,
+          opacity: glowPos.opacity,
+          transform: 'translate(-50%, -50%)',
+        }}
+      />
+      <span className="text-[10px] font-mono tracking-widest uppercase block mb-3.5" style={{ color: `${accent}bb` }}>
+        {title}
+      </span>
+      <div className="flex flex-wrap gap-2 relative z-10">
+        {techs.map(t => (
+          <MagneticChip key={t.name} accent={accent}>
+            <span 
+              className="px-3.5 py-1.5 text-xs font-sans tracking-wide text-white/80 border border-white/10 bg-white/[0.01] transition-all duration-300 cursor-pointer block"
+              onMouseEnter={(e) => {
+                e.currentTarget.style.borderColor = accent;
+                e.currentTarget.style.color = '#fff';
+                e.currentTarget.style.boxShadow = `0 0 15px ${accent}20`;
+              }}
+              onMouseLeave={(e) => {
+                e.currentTarget.style.borderColor = 'rgba(255, 255, 255, 0.1)';
+                e.currentTarget.style.color = 'rgba(255, 255, 255, 0.8)';
+                e.currentTarget.style.boxShadow = 'none';
+              }}
+            >
+              {t.name}
+            </span>
+          </MagneticChip>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 export default function TechStack() {
@@ -259,50 +380,29 @@ export default function TechStack() {
 
           {/* Tech Grid - Desktop (aligned right) & Mobile (stacked) */}
           <div className="w-full lg:w-[48%] flex flex-col gap-6 z-20 text-left">
-            {/* Frontend & Creative Motion */}
-            <div>
-              <span className="text-[10px] font-mono tracking-widest text-[#00F0FF]/50 uppercase block mb-2.5">// Frontend & Creative Motion</span>
-              <div className="flex flex-wrap gap-2">
-                {techs.filter(t => t.category === 'frontend').map(t => (
-                  <span
-                    key={t.name}
-                    className="px-3.5 py-1.5 text-xs font-sans tracking-wide text-white/80 border border-white/10 bg-white/[0.01] hover:border-[#00F0FF]/50 hover:text-[#00F0FF] hover:shadow-[0_0_15px_rgba(0,240,255,0.12)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <TechCategory
+              title="// Frontend & Creative Motion"
+              category="frontend"
+              accent="#00F0FF"
+              glowColor="#00F0FF"
+              techs={techs.filter(t => t.category === 'frontend')}
+            />
 
-            {/* Backend & API Architecture */}
-            <div>
-              <span className="text-[10px] font-mono tracking-widest text-[#8B5CF6]/50 uppercase block mb-2.5">// Backend & API Architecture</span>
-              <div className="flex flex-wrap gap-2">
-                {techs.filter(t => t.category === 'backend').map(t => (
-                  <span
-                    key={t.name}
-                    className="px-3.5 py-1.5 text-xs font-sans tracking-wide text-white/80 border border-white/10 bg-white/[0.01] hover:border-[#8B5CF6]/50 hover:text-[#8B5CF6] hover:shadow-[0_0_15px_rgba(139,92,246,0.12)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <TechCategory
+              title="// Backend & API Architecture"
+              category="backend"
+              accent="#8B5CF6"
+              glowColor="#8B5CF6"
+              techs={techs.filter(t => t.category === 'backend')}
+            />
 
-            {/* Developer Tools & AI Velocity */}
-            <div>
-              <span className="text-[10px] font-mono tracking-widest text-[#00FF87]/50 uppercase block mb-2.5">// Developer Tools & AI Velocity</span>
-              <div className="flex flex-wrap gap-2">
-                {techs.filter(t => t.category === 'tool').map(t => (
-                  <span
-                    key={t.name}
-                    className="px-3.5 py-1.5 text-xs font-sans tracking-wide text-white/80 border border-white/10 bg-white/[0.01] hover:border-[#00FF87]/50 hover:text-[#00FF87] hover:shadow-[0_0_15px_rgba(0,255,135,0.12)] hover:-translate-y-0.5 transition-all duration-300 cursor-pointer"
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-            </div>
+            <TechCategory
+              title="// Developer Tools & AI Velocity"
+              category="tool"
+              accent="#00FF87"
+              glowColor="#00FF87"
+              techs={techs.filter(t => t.category === 'tool')}
+            />
           </div>
         </div>
 
