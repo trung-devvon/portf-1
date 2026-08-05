@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, MouseEvent } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { 
@@ -27,7 +28,7 @@ interface SkillGroup {
 }
 
 // Magnetic Hover Component using subtle linear spring offsets
-function MagneticChip({ children, accent, isActive }: { children: React.ReactNode; accent: string; isActive: boolean }) {
+function MagneticChip({ children, isActive }: { children: React.ReactNode; accent: string; isActive: boolean }) {
   const chipRef = useRef<HTMLDivElement>(null);
   const [transform, setTransform] = useState({ x: 0, y: 0 });
   
@@ -87,7 +88,7 @@ interface TechCategoryProps {
 }
 
 // Cyberpunk-themed category container with mouse tracking glow
-function TechCategory({ title, category, accent, glowColor, techs, isActive }: TechCategoryProps) {
+function TechCategory({ title, accent, glowColor, techs, isActive }: TechCategoryProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [glowPos, setGlowPos] = useState({ x: 0, y: 0, opacity: 0 });
 
@@ -546,7 +547,7 @@ export default function TechStack() {
 
           {/* Cards Stack */}
           <div className="relative z-10 flex flex-col gap-16 w-full">
-            {skillGroups.map((group, idx) => {
+            {skillGroups.map((group) => {
               const IconComp = group.icon;
 
               return (

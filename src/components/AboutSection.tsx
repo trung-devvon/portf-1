@@ -77,7 +77,7 @@ export default function AboutSection() {
           filter: 'blur(10px)',
         },
         {
-          color: (index, target) => {
+          color: (_, target) => {
             const type = target.getAttribute('data-highlight');
             if (type === 'reveal-cyan') return '#00F0FF';
             if (type === 'reveal-purple') return '#C084FC'; // Glowing medium purple

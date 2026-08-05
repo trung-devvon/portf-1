@@ -298,7 +298,7 @@ export default function MenuOverlay() {
 
             {/* Compact Footer */}
             <div className="menu-footer-fade flex flex-col sm:flex-row justify-between gap-4 text-[10px] lg:text-xs text-white/30 font-sans border-t border-white/5 pt-6 w-full">
-              <a href="mailto:hello@antigravity.dev" className="hover:text-white transition-colors">hello@antigravity.dev</a>
+              <a href="mailto:ngdinhtrungg.01@gmail.com" className="hover:text-white transition-colors">ngdinhtrungg.01@gmail.com</a>
               <span>Vietnam  |  © 2026 Portfolio</span>
             </div>
 

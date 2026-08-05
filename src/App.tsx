@@ -93,24 +93,21 @@ function App() {
               <GlitchLogo />
 
               {/* Sticky Golden Explore Label (revealed from About section onwards) */}
-              <div className="fixed-explore-label fixed left-8 top-1/2 -translate-y-1/2 z-40 opacity-0 pointer-events-none hidden md:block">
-                <div className="flex items-center gap-4 -rotate-90 origin-left translate-x-3 relative">
-                  {/* Layer 1: Spin outer circle border */}
-                  <div className="absolute -inset-4 rounded-full border border-amber-500/10 bg-amber-500/[0.01] animate-[spin_20s_linear_infinite] pointer-events-none"></div>
-                  {/* Layer 2: Skewed back box */}
-                  <div className="absolute inset-0.5 rounded-tl-2xl rounded-br-2xl border border-amber-500/20 bg-amber-600/[0.02] skew-x-3 pointer-events-none"></div>
-                  {/* Layer 3: Rotated outer thin border */}
-                  <div className="absolute -inset-2 rounded-tl-xl rounded-br-xl border border-dashed border-amber-400/10 rotate-2 pointer-events-none"></div>
-
-                  {/* Main Label Card (Glass panel with custom border shape) */}
-                  <div className="relative px-6 py-3 rounded-tl-2xl rounded-br-2xl rounded-tr-md rounded-bl-md border border-amber-400/50 bg-gradient-to-r from-amber-500/15 via-amber-600/5 to-transparent backdrop-blur-md shadow-[0_0_25px_rgba(245,158,11,0.15)] flex items-center gap-3 group hover:border-amber-400 hover:shadow-[0_0_35px_rgba(245,158,11,0.35)] transition-all duration-500">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping"></span>
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-400 absolute"></span>
-                    <span className="font-sans text-[10px] md:text-xs font-black uppercase tracking-[0.25em] text-amber-300 group-hover:text-amber-100 transition-colors">
-                      SCROLL TO EXPLORE
-                    </span>
+              <div className="fixed-explore-label fixed top-1/2 -translate-y-1/2 z-40 opacity-0 pointer-events-none transition-all duration-500">
+                <div className="explore-wrapper flex flex-col items-center gap-3 relative group pointer-events-auto cursor-pointer">
+                  {/* Glowing Pulse Dot */}
+                  <div className="relative w-2 h-2 flex items-center justify-center">
+                    <span className="absolute w-4 h-4 rounded-full bg-amber-500/30 animate-ping pointer-events-none"></span>
+                    <div className="explore-dot"></div>
                   </div>
-                  <div className="w-16 h-[1px] bg-gradient-to-r from-amber-400/30 to-transparent"></div>
+
+                  {/* Vertical line indicator */}
+                  <div className="explore-line"></div>
+
+                  {/* Sliding vertical text */}
+                  <span className="explore-text">
+                    SCROLL TO EXPLORE
+                  </span>
                 </div>
               </div>
               

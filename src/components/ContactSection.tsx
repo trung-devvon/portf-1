@@ -3,8 +3,6 @@ import gsap from 'gsap';
 import { 
   PaperPlaneRight, 
   GithubLogo, 
-  LinkedinLogo, 
-  TwitterLogo, 
   ArrowUp
 } from '@phosphor-icons/react';
 
@@ -74,13 +72,13 @@ export default function ContactSection() {
             LET'S SHAPE <br />THE FUTURE
           </h3>
           <p className="font-sans text-sm md:text-base text-white/50 font-light leading-relaxed max-w-md">
-            Em đang có một ý tưởng táo bạo hoặc dự án cần thiết kế tối ưu chuyển động và trải nghiệm đỉnh cao? Hãy gửi tin nhắn cho Anh ngay nhé.
+            Have a bold idea or a project that needs optimized motion and a premium experience? Send me a message today.
           </p>
 
           <div className="flex flex-col gap-2 mt-4 font-sans text-sm">
             <span className="text-white/40">Direct Email:</span>
-            <a href="mailto:hello@antigravity.dev" className="text-white hover:text-[#00F0FF] transition-colors font-medium">
-              hello@antigravity.dev
+            <a href="mailto:ngdinhtrungg.01@gmail.com" className="text-white hover:text-[#00F0FF] transition-colors font-medium">
+              ngdinhtrungg.01@gmail.com
             </a>
           </div>
         </div>
@@ -150,15 +148,9 @@ export default function ContactSection() {
           <a href="https://github.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors flex items-center gap-1">
             <GithubLogo size={16} /> GitHub
           </a>
-          <a href="https://linkedin.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors flex items-center gap-1">
-            <LinkedinLogo size={16} /> LinkedIn
-          </a>
-          <a href="https://twitter.com" target="_blank" rel="noreferrer" className="hover:text-white transition-colors flex items-center gap-1">
-            <TwitterLogo size={16} /> Twitter
-          </a>
         </div>
 
-        <span>© 2026 CREATIVE PORTFOLIO. ALL RIGHTS RESERVED.</span>
+        <span>© 2026 NGUYEN DINH TRUNG. ALL RIGHTS RESERVED.</span>
 
         <button 
           onClick={scrollToTop}

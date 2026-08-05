@@ -83,3 +83,73 @@ html.lenis, html.lenis body {
   animation: scanline-anim 8s linear infinite;
 }
 
+/* Responsive Golden Explore Label across multiple screens */
+@media (max-width: 1279px) {
+  .fixed-explore-label {
+    display: none !important;
+  }
+}
+
+@media (min-width: 1280px) {
+  .fixed-explore-label {
+    display: block !important;
+    left: 40px !important;
+  }
+
+  .fixed-explore-label .explore-wrapper {
+    scale: 1.05 !important; /* Slightly larger on desktop */
+    transform-origin: left center !important;
+  }
+
+  /* Base Styles for the Minimalist Explore Label */
+  .fixed-explore-label .explore-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: #fbbf24; /* amber-400 */
+    box-shadow: 0 0 12px rgba(245, 158, 11, 0.8); /* Brighter default glow */
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease;
+  }
+
+  .fixed-explore-label .explore-wrapper:hover .explore-dot {
+    transform: scale(1.3);
+    box-shadow: 0 0 18px rgba(245, 158, 11, 1);
+  }
+
+  .fixed-explore-label .explore-line {
+    width: 1px;
+    height: 52px; /* Slightly longer line */
+    background: linear-gradient(to bottom, rgba(245, 158, 11, 0.7), rgba(245, 158, 11, 0.15) 80%, transparent); /* Brighter default gradient */
+    transition: height 0.4s cubic-bezier(0.16, 1, 0.3, 1), background 0.3s;
+  }
+
+  .fixed-explore-label .explore-wrapper:hover .explore-line {
+    height: 72px;
+    background: linear-gradient(to bottom, rgba(245, 158, 11, 1), rgba(245, 158, 11, 0.25) 85%, transparent);
+  }
+
+  .fixed-explore-label .explore-text {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font-family: var(--font-sans);
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.25em;
+    color: rgba(252, 211, 77, 0.65); /* Amber-300 brighter by default */
+    white-space: nowrap;
+    transform: rotate(90deg) translateY(0);
+    transform-origin: left center;
+    opacity: 1;
+    pointer-events: none;
+    transition: opacity 0.3s ease, color 0.3s;
+  }
+
+  .fixed-explore-label .explore-wrapper:hover .explore-text {
+    opacity: 1;
+    color: rgba(255, 255, 255, 1); /* White glow on hover */
+    text-shadow: 0 0 8px rgba(251, 191, 36, 0.6);
+  }
+}
+
+

@@ -223,7 +223,7 @@ export default function ProjectsSection() {
           } else {
             textTl1.reverse();
           }
-        }, null, 2.0);
+        }, undefined, 2.0);
 
         // Project 2 Pin Timeline
         const tl2 = gsap.timeline({
@@ -251,7 +251,7 @@ export default function ProjectsSection() {
           } else {
             textTl2.reverse();
           }
-        }, null, 2.0);
+        }, undefined, 2.0);
       });
 
       mm.add('(max-width: 1023px)', () => {
@@ -418,15 +418,15 @@ export default function ProjectsSection() {
 
       <div className={`${pfx}-btns opacity-0 flex gap-2.5`}>
         <a
-          href="#"
-          className="flex items-center gap-2 px-4 py-2.5 text-[11px] font-mono tracking-widest uppercase border border-white/10 text-white/45 hover:border-white/30 hover:text-white transition-all duration-300 bg-white/[0.02]"
+          onClick={(e) => e.preventDefault()}
+          className="flex items-center gap-2 px-4 py-2.5 text-[11px] font-mono tracking-widest uppercase border border-white/10 text-white/45 hover:border-white/30 hover:text-white transition-all duration-300 bg-white/[0.02] cursor-pointer"
         >
           <GithubLogo size={13} />
           GitHub
         </a>
         <a
-          href="#"
-          className="flex items-center gap-2 px-4 py-2.5 text-[11px] font-mono tracking-widest uppercase border text-white/70 hover:text-white transition-all duration-300"
+          onClick={(e) => e.preventDefault()}
+          className="flex items-center gap-2 px-4 py-2.5 text-[11px] font-mono tracking-widest uppercase border text-white/70 hover:text-white transition-all duration-300 cursor-pointer"
           style={{ borderColor: `${p.accent}40`, background: `${p.accent}0c` }}
         >
           <ArrowSquareOut size={13} />
