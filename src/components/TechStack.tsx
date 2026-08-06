@@ -163,6 +163,200 @@ function TechCategory({ title, accent, glowColor, techs, isActive }: TechCategor
   );
 }
 
+interface LetterParticle {
+  char: string;
+  x: number;
+  y: number;
+  targetX: number;
+  targetY: number;
+  vx: number;
+  vy: number;
+  opacity: number;
+  targetOpacity: number;
+}
+
+function FluidTypographyCanvas({ activeTab }: { activeTab: 'ui' | 'code' }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouseRef = useRef({ x: -1000, y: -1000, radius: 100 });
+  const particlesRef = useRef<LetterParticle[]>([]);
+  const activeTabRef = useRef(activeTab);
+
+  // Keep activeTab reference fresh for loop
+  useEffect(() => {
+    activeTabRef.current = activeTab;
+    
+    // Trigger morph transition
+    particlesRef.current.forEach(p => p.targetOpacity = 0);
+    
+    const timeout = setTimeout(() => {
+      initParticles();
+    }, 400);
+
+    return () => clearTimeout(timeout);
+  }, [activeTab]);
+
+  const getWordsForTab = (tab: 'ui' | 'code') => {
+    return tab === 'ui'
+      ? ["FLUID MOTION", "INTERACTIVE UI", "ZERO LAG", "CREATIVE DEV"]
+      : ["CLEAN CODEBASE", "TYPESCRIPT", "SCALABLE", "MODULAR"];
+  };
+
+  const initParticles = () => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const width = rect.width;
+    const height = rect.height;
+
+    ctx.font = 'bold 28px sans-serif';
+    
+    const lines = getWordsForTab(activeTabRef.current);
+    const lineHeight = 48;
+    const totalHeight = lines.length * lineHeight;
+    const topMargin = (height - totalHeight) / 2 + lineHeight / 2;
+
+    const newParticles: LetterParticle[] = [];
+
+    lines.forEach((line, lineIdx) => {
+      const chars = line.split('');
+      const totalLineWidth = ctx.measureText(line).width;
+      let currentX = (width - totalLineWidth) / 2;
+      const y = topMargin + lineIdx * lineHeight;
+
+      chars.forEach((char) => {
+        const charWidth = ctx.measureText(char).width;
+        const targetX = currentX + charWidth / 2;
+        
+        // Spawn letters slightly offset for organic drift-in
+        newParticles.push({
+          char,
+          x: targetX + (Math.random() - 0.5) * 40,
+          y: y + (Math.random() - 0.5) * 40,
+          targetX,
+          targetY: y,
+          vx: 0,
+          vy: 0,
+          opacity: 0,
+          targetOpacity: 1,
+        });
+
+        currentX += charWidth;
+      });
+    });
+
+    particlesRef.current = newParticles;
+  };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let animationFrameId: number;
+
+    const resizeCanvas = () => {
+      const rect = canvas.getBoundingClientRect();
+      canvas.width = rect.width * window.devicePixelRatio;
+      canvas.height = rect.height * window.devicePixelRatio;
+      ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+      initParticles();
+    };
+
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+
+    const handleMouseMove = (e: globalThis.MouseEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      mouseRef.current.x = e.clientX - rect.left;
+      mouseRef.current.y = e.clientY - rect.top;
+    };
+
+    const handleMouseLeave = () => {
+      mouseRef.current.x = -1000;
+      mouseRef.current.y = -1000;
+    };
+
+    canvas.addEventListener('mousemove', handleMouseMove);
+    canvas.addEventListener('mouseleave', handleMouseLeave);
+
+    const animate = () => {
+      if (!ctx || !canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      ctx.clearRect(0, 0, rect.width, rect.height);
+
+      const themeColor = activeTabRef.current === 'ui' ? '#00F0FF' : '#8B5CF6';
+      const friction = 0.82;
+      const spring = 0.08;
+      const repulsionRadius = 90;
+      const repulsionStrength = 0.8;
+
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textBaseline = 'middle';
+      ctx.textAlign = 'center';
+
+      particlesRef.current.forEach((p) => {
+        // Mouse interaction
+        const dx = p.x - mouseRef.current.x;
+        const dy = p.y - mouseRef.current.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+
+        if (dist < repulsionRadius) {
+          const force = (repulsionRadius - dist) / repulsionRadius;
+          const angle = Math.atan2(p.y - mouseRef.current.y, p.x - mouseRef.current.x);
+          p.vx += Math.cos(angle) * force * repulsionStrength * 4;
+          p.vy += Math.sin(angle) * force * repulsionStrength * 4;
+        }
+
+        // Spring physics back to target
+        const ax = (p.targetX - p.x) * spring;
+        const ay = (p.targetY - p.y) * spring;
+
+        p.vx = (p.vx + ax) * friction;
+        p.vy = (p.vy + ay) * friction;
+
+        p.x += p.vx;
+        p.y += p.vy;
+
+        // Smooth opacity transitions
+        p.opacity += (p.targetOpacity - p.opacity) * 0.1;
+
+        // Render settings
+        ctx.save();
+        if (dist < repulsionRadius) {
+          const ratio = (repulsionRadius - dist) / repulsionRadius;
+          ctx.shadowColor = themeColor;
+          ctx.shadowBlur = 12 * ratio;
+          ctx.fillStyle = themeColor;
+        } else {
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = `rgba(255, 255, 255, ${0.45 * p.opacity})`;
+        }
+
+        ctx.fillText(p.char, p.x, p.y);
+        ctx.restore();
+      });
+
+      animationFrameId = requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      window.removeEventListener('resize', resizeCanvas);
+      canvas.removeEventListener('mousemove', handleMouseMove);
+      canvas.removeEventListener('mouseleave', handleMouseLeave);
+      cancelAnimationFrame(animationFrameId);
+    };
+  }, []);
+
+  return <canvas ref={canvasRef} className="w-full h-full block bg-[#0c0d13]/20 relative z-10" />;
+}
+
 export default function TechStack() {
   const containerRef = useRef<HTMLDivElement>(null);
   const bgTextRef = useRef<HTMLDivElement>(null);
@@ -170,6 +364,7 @@ export default function TechStack() {
   const glowRef = useRef<HTMLDivElement>(null);
 
   const [isActive, setIsActive] = useState(false);
+  const [activeTab, setActiveTab] = useState<'ui' | 'code'>('ui');
 
   const techs: TechItem[] = [
     { name: 'HTML5 / CSS3', category: 'frontend' },
@@ -497,34 +692,104 @@ export default function TechStack() {
           </div>
         </div>
 
-        {/* 3-Column Balanced Info Row */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start z-20 border-t border-white/5 pt-8">
-          {/* Main Description */}
-          <div className="text-left">
-            <p className="font-sans text-sm md:text-base text-white/60 font-light leading-relaxed max-w-sm">
-              A modern, focused development stack designed to build responsive, interactive, and user-friendly interfaces. I focus on writing structured code and implementing seamless user flows.
-            </p>
+        {/* Interactive Sandbox Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch z-20 border-t border-white/5 pt-12 text-left">
+          {/* Left Side: Philosophy & Interactive Triggers (Col Span 5) */}
+          <div className="lg:col-span-5 flex flex-col justify-between gap-8">
+            <div className="flex flex-col gap-4">
+              <span className="font-mono text-[10px] tracking-widest text-[#00F0FF] uppercase block opacity-80">// CORE PHILOSOPHY</span>
+              <p className="font-sans text-sm md:text-base text-white/60 font-light leading-relaxed max-w-md">
+                A modern, focused development stack designed to build responsive, interactive, and user-friendly interfaces. I focus on writing structured code and implementing seamless user flows.
+              </p>
+            </div>
+
+            {/* Interactive Trigger Tabs */}
+            <div className="flex flex-col gap-4">
+              {/* Interactive UI Tab Button */}
+              <button
+                onClick={() => setActiveTab('ui')}
+                onMouseEnter={() => setActiveTab('ui')}
+                className={`p-4 text-left transition-all duration-300 border backdrop-blur-md rounded-none group flex gap-4 items-start ${
+                  activeTab === 'ui'
+                    ? 'bg-[#00F0FF]/5 border-[#00F0FF]/30 shadow-[0_0_15px_rgba(0,240,255,0.05)]'
+                    : 'bg-transparent border-white/5 hover:border-white/20'
+                }`}
+                style={{
+                  clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
+                }}
+              >
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                  activeTab === 'ui' ? 'bg-[#00F0FF]/15 text-[#00F0FF]' : 'bg-white/5 text-white/50'
+                }`}>
+                  <Lightning size={20} className={activeTab === 'ui' ? 'animate-pulse' : ''} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h5 className={`font-display text-sm uppercase font-semibold transition-colors duration-300 ${
+                    activeTab === 'ui' ? 'text-[#00F0FF]' : 'text-white'
+                  }`}>Interactive UI</h5>
+                  <p className="font-sans text-xs text-white/40 leading-normal">Focusing on smooth transitions and engaging web interactions.</p>
+                </div>
+              </button>
+
+              {/* Clean Codebase Tab Button */}
+              <button
+                onClick={() => setActiveTab('code')}
+                onMouseEnter={() => setActiveTab('code')}
+                className={`p-4 text-left transition-all duration-300 border backdrop-blur-md rounded-none group flex gap-4 items-start ${
+                  activeTab === 'code'
+                    ? 'bg-[#8B5CF6]/5 border-[#8B5CF6]/30 shadow-[0_0_15px_rgba(139,92,246,0.05)]'
+                    : 'bg-transparent border-white/5 hover:border-white/20'
+                }`}
+                style={{
+                  clipPath: 'polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px))'
+                }}
+              >
+                <div className={`w-10 h-10 rounded-lg flex items-center justify-center shrink-0 transition-colors duration-300 ${
+                  activeTab === 'code' ? 'bg-[#8B5CF6]/15 text-[#8B5CF6]' : 'bg-white/5 text-white/50'
+                }`}>
+                  <Cpu size={20} />
+                </div>
+                <div className="flex flex-col gap-1">
+                  <h5 className={`font-display text-sm uppercase font-semibold transition-colors duration-300 ${
+                    activeTab === 'code' ? 'text-[#8B5CF6]' : 'text-white'
+                  }`}>Clean Codebase</h5>
+                  <p className="font-sans text-xs text-white/40 leading-normal">Writing structured, modular, and readable code using React and TypeScript.</p>
+                </div>
+              </button>
+            </div>
           </div>
 
-          {/* Interactive UI sub-feature */}
-          <div className="flex items-start gap-4 text-left">
-            <div className="w-10 h-10 rounded-lg bg-[#00F0FF]/10 flex items-center justify-center text-[#00F0FF] shrink-0 mt-0.5">
-              <Lightning size={20} />
-            </div>
-            <div className="flex flex-col gap-1">
-              <h5 className="font-display text-sm uppercase text-white font-semibold">Interactive UI</h5>
-              <p className="font-sans text-xs text-white/40 leading-normal">Focusing on smooth transitions and engaging web interactions.</p>
-            </div>
-          </div>
+          {/* Right Side: Interactive Sandbox Console (Col Span 7) */}
+          <div className="lg:col-span-7 flex flex-col h-[380px] relative border border-white/5 bg-[#0c0d13]/30 backdrop-blur-md overflow-hidden group">
+            {/* Custom cyberpunk polygon clip path matching the container theme */}
+            <div className="absolute inset-0 z-0 pointer-events-none border border-white/5" style={{
+              clipPath: 'polygon(0 0, calc(100% - 16px) 0, 100% 16px, 100% 100%, 16px 100%, 0 calc(100% - 16px))'
+            }} />
+            
+            {/* IDE Window Header */}
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/5 bg-[#08090d]/60 relative z-20 shrink-0">
+              {/* macOS Window Controls */}
+              <div className="flex gap-2">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FF5F56]/60" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#FFBD2E]/60" />
+                <span className="w-2.5 h-2.5 rounded-full bg-[#27C93F]/60" />
+              </div>
+              
+              {/* Window Title */}
+              <span className="text-[10px] font-mono text-white/40 uppercase tracking-widest">
+                {activeTab === 'ui' ? 'Interactive_Fluid' : 'Clean_Architecture'}
+              </span>
 
-          {/* Clean Codebase sub-feature */}
-          <div className="flex items-start gap-4 text-left">
-            <div className="w-10 h-10 rounded-lg bg-[#8B5CF6]/10 flex items-center justify-center text-[#8B5CF6] shrink-0 mt-0.5">
-              <Cpu size={20} />
+              {/* Status Indicator */}
+              <div className="flex items-center gap-1.5">
+                <span className={`w-1.5 h-1.5 rounded-full animate-ping ${activeTab === 'ui' ? 'bg-[#00F0FF]' : 'bg-[#8B5CF6]'}`} />
+                <span className="text-[8px] font-mono text-white/30 tracking-wider">LIVE</span>
+              </div>
             </div>
-            <div className="flex flex-col gap-1">
-              <h5 className="font-display text-sm uppercase text-white font-semibold">Clean Codebase</h5>
-              <p className="font-sans text-xs text-white/40 leading-normal">Writing structured, modular, and readable code using React and TypeScript.</p>
+
+            {/* Sandbox content area */}
+            <div className="flex-1 relative overflow-hidden bg-[#0c0d13]/20">
+              <FluidTypographyCanvas activeTab={activeTab} />
             </div>
           </div>
         </div>
